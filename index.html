@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RescueRider - High-speed highway & bypass roadside emergency assistance. Find puncture repair, towing, battery jumpstart, and mechanics near you instantly.">
+    <meta name="theme-color" content="#090d16">
+    <title>RescueRider | Roadside Emergency Assistance Network</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo">
+            <svg class="logo-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>RescueRider</span>
+        </div>
+        <div class="header-status">
+            <span class="status-dot"></span>
+            <span>Bypass Live Assist Active</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="app-container">
+
+        <!-- Left Column: Map and SOS Action -->
+        <section class="main-dashboard">
+            
+            <!-- SOS Main Card -->
+            <div class="emergency-banner" id="sos-panel">
+                <span class="emergency-tag">Emergency Dispatch</span>
+                <h2>Stranded on the Bypass?</h2>
+                <p>One-tap emergency broadcast connects you with mobile mechanics and puncture shops within 5 kilometers of your highway coordinates.</p>
+                <div class="sos-action-bar">
+                    <button class="btn-sos" id="btn-emergency-sos">
+                        <span class="pulse-circle"></span>
+                        Trigger GPS SOS
+                    </button>
+                    <div class="location-badge" id="gps-status">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span>Awaiting GPS Sync</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map View -->
+            <div class="map-card">
+                <div class="map-header">
+                    <div class="map-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                            <line x1="8" y1="2" x2="8" y2="18"></line>
+                            <line x1="16" y1="6" x2="16" y2="22"></line>
+                        </svg>
+                        <strong>Live Bypass Tracking Map</strong>
+                    </div>
+                    <div class="location-badge" id="road-marker">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span id="current-highway-info">Bypass Highway NH-44</span>
+                    </div>
+                </div>
+
+                <div class="map-view" id="map-canvas">
+                    <!-- Road Layout -->
+                    <div class="map-road"></div>
+                    
+                    <!-- Pins will be dynamically updated/inserted by app.js -->
+                    <div class="pin-user" id="user-pin" style="display: none;">
+                        <svg class="pin-user-icon" width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        <div class="pin-user-pulse"></div>
+                        <div class="pin-label">You (Stranded)</div>
+                    </div>
+
+                    <div id="mechanic-pins-container">
+                        <!-- Dynamic Pins will spawn here -->
+                    </div>
+
+                    <!-- Map HUD Controls -->
+                    <div class="map-actions">
+                        <button class="map-btn" title="Recenter GPS" id="btn-recenter">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="22" y1="12" x2="18" y2="12"></line>
+                                <line x1="6" y1="12" x2="2" y2="12"></line>
+                                <line x1="12" y1="6" x2="12" y2="2"></line>
+                                <line x1="12" y1="22" x2="12" y2="18"></line>
+                            </svg>
+                        </button>
+                        <button class="map-btn" title="Filter Settings" id="btn-map-filter">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Map Legend -->
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;"></span>
+                            <span>Your Location</span>
+                        </div>
+                        <div class="legend-item">
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff6b00;"></span>
+                            <span>Mobile Mechanic / Shop</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Workshop List and Category Filters -->
+        <section class="sidebar-panel">
+            
+            <!-- Category Filters -->
+            <div class="category-container">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="21" x2="4" y2="14"></line>
+                        <line x1="4" y1="10" x2="4" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12" y2="3"></line>
+                        <line x1="20" y1="21" x2="20" y2="16"></line>
+                        <line x1="20" y1="12" x2="20" y2="3"></line>
+                        <line x1="1" y1="14" x2="7" y2="14"></line>
+                        <line x1="9" y1="8" x2="15" y2="8"></line>
+                        <line x1="17" y1="16" x2="23" y2="16"></line>
+                    </svg>
+                    Required Emergency Service
+                </h3>
+                <div class="category-scroll" id="category-filter-list">
+                    <button class="category-chip active" data-category="all">All Services</button>
+                    <button class="category-chip" data-category="puncture">🛞 Puncture & Tire</button>
+                    <button class="category-chip" data-category="mechanical">🔧 Engine Repair</button>
+                    <button class="category-chip" data-category="battery">🪫 Jumpstart</button>
+                    <button class="category-chip" data-category="fuel">⛽ Fuel Delivery</button>
+                    <button class="category-chip" data-category="towing">🛻 Tow Truck</button>
+                </div>
+            </div>
+
+            <!-- List View of Mechanics -->
+            <div class="category-container">
+                <h3 class="section-title" id="listing-title-count">
+                    Nearby Workshops (Awaiting GPS SOS...)
+                </h3>
+                <div class="mechanics-list" id="mechanics-list-view">
+                    <!-- Standard placeholder while GPS is not loaded -->
+                    <div style="text-align: center; padding: 40px 20px; color: var(--text-secondary);">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px; opacity: 0.5;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                        </svg>
+                        <p>Click "Trigger GPS SOS" above to query your bypass coordinates and match you with nearby assistance workshops.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Informational: Safety Accordion Section -->
+        <section class="safety-section">
+            <div class="safety-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-accent)">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <h3>Highway Breakdown Safety Protocol</h3>
+            </div>
+            <div class="safety-grid">
+                <div class="safety-card">
+                    <div class="safety-icon">🚗</div>
+                    <h4>1. Move to Safety Lane</h4>
+                    <p>If your vehicle is moving, carefully steer it to the extreme left shoulder. Turn your front wheels slightly away from the highway traffic.</p>
+                </div>
+                <div class="safety-card">
+                    <div class="safety-icon">⚠️</div>
+                    <h4>2. Activate Hazard Lights</h4>
+                    <p>Turn on your double indicator hazards immediately, especially during low visibility, twilight, or heavy highway rain storms.</p>
+                </div>
+                <div class="safety-card">
+                    <div class="safety-icon">🔺</div>
+                    <h4>3. Warning Triangle Placement</h4>
+                    <p>Place a red warning triangle at least 50 meters (150 feet) behind your vehicle to alert high-speed oncoming trucks and cars.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mechanics Join Network Section -->
+        <section class="register-section">
+            <div class="register-banner">
+                <div class="register-content">
+                    <h3>Own a Highway Workshop or Puncture Shop?</h3>
+                    <p>Join the RescueRider Emergency Network. Get direct rescue requests from riders, drivers, and transporters stranded on bypass lanes near your business.</p>
+                    <ul style="color: var(--text-secondary); margin-left: 20px; font-size: 0.9rem; line-height: 1.8;">
+                        <li>Reach highway drivers instantly without dynamic marketing.</li>
+                        <li>Verify coordinates to ensure riders find you on the map.</li>
+                        <li>Completely free to register local mechanics.</li>
+                    </ul>
+                </div>
+                <div class="register-form-container">
+                    <form id="mechanic-registration-form">
+                        <div class="form-group">
+                            <label class="form-label" for="mech-shop-name">Workshop / Shop Name</label>
+                            <input type="text" id="mech-shop-name" class="form-control" placeholder="e.g. NH-44 Express Tyres" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="mech-phone">Emergency Phone</label>
+                                <input type="tel" id="mech-phone" class="form-control" placeholder="e.g. 9876543210" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="mech-service-type">Primary Specialization</label>
+                                <select id="mech-service-type" class="form-control" required>
+                                    <option value="puncture">Puncture & Tire</option>
+                                    <option value="mechanical">Engine Breakdown</option>
+                                    <option value="battery">Battery Jumpstart</option>
+                                    <option value="fuel">Fuel Delivery</option>
+                                    <option value="towing">Towing Service</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="mech-km">Bypass Highway KM Marker</label>
+                                <input type="number" id="mech-km" class="form-control" placeholder="e.g. 145" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="mech-city">Nearest Town/City</label>
+                                <input type="text" id="mech-city" class="form-control" placeholder="e.g. Salem Bypass" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-register">Register as Responder</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Emergency Active Rescue Tracking Modal -->
+    <div class="modal-overlay" id="rescue-modal">
+        <div class="modal-content">
+            <div class="modal-loader" id="modal-spinner"></div>
+            <div class="modal-loader-success" id="modal-success-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            
+            <h3 class="modal-title" id="modal-title-text">Initiating SOS Dispatch</h3>
+            <p class="modal-desc" id="modal-description-text">Connecting your exact GPS bypass location coordinates to the nearest tire-replacing emergency dispatch unit...</p>
+            
+            <!-- Live Tracker HUD -->
+            <div class="modal-tracker" id="modal-tracker-panel">
+                <div class="tracker-item">
+                    <span class="tracker-label">Mechanic Dispatch:</span>
+                    <span class="tracker-val" id="dispatch-mechanic-name">Connecting...</span>
+                </div>
+                <div class="tracker-item">
+                    <span class="tracker-label">Estimated Time:</span>
+                    <span class="tracker-val" id="dispatch-eta" style="color: var(--color-accent)">Calculating...</span>
+                </div>
+                <div class="tracker-item">
+                    <span class="tracker-label">Distance to You:</span>
+                    <span class="tracker-val" id="dispatch-distance">Analyzing...</span>
+                </div>
+                <div class="tracker-item">
+                    <span class="tracker-label">Dispatch Contact:</span>
+                    <span class="tracker-val" id="dispatch-phone" style="color: var(--color-info)">Scanning...</span>
+                </div>
+            </div>
+
+            <button class="btn-cancel" id="btn-cancel-rescue">Cancel Emergency Alert</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-notification-wrapper"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
